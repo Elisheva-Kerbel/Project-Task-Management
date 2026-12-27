@@ -23,7 +23,7 @@ export default function Column({ column, tasks, addTask, updateTask, deleteTask,
 const onAdd = () => {
   console.log(column)   
   if (!value.trim()) return
-  addTask(value.trim(), column.title.toLowerCase())
+  addTask(column.id, value.trim())
   setValue('')
   setAdding(false)
 }

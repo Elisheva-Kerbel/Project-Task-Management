@@ -51,6 +51,7 @@ router.post('/', auth, async (req, res) => {
 
     // Add taskId to column
     project.data.columns[status].taskIds.push(newTask._id);
+    project.markModified('data.columns');
     await project.save();
 
     res.status(201).json(newTask);
@@ -74,10 +75,12 @@ router.patch('/:id', auth, async (req, res) => {
         project.data.columns[task.status].taskIds = project.data.columns[task.status].taskIds.filter(id => id.toString() !== req.params.id);
         // Add to new column
         project.data.columns[status].taskIds.push(task._id);
+        project.markModified('data.columns');
         await project.save();
       }
     }
 
+    if (status) task.status = status;
     Object.assign(task, updates);
     await task.save();
     res.json(task);
@@ -98,6 +101,7 @@ router.delete('/:id', auth, async (req, res) => {
       Object.keys(project.data.columns).forEach(col => {
         project.data.columns[col].taskIds = project.data.columns[col].taskIds.filter(id => id.toString() !== req.params.id);
       });
+      project.markModified('data.columns');
       await project.save();
     }
 

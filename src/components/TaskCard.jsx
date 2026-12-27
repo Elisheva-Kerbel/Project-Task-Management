@@ -62,7 +62,7 @@ export default function TaskCard({ task, updateTask, deleteTask, moveTask }) {
 
   const saveDetails = () => {
     try {
-      updateTask(task.id, { title: form.title, description: form.description, estimate: form.estimate, status: form.status })
+      updateTask(task._id, { title: form.title, description: form.description, estimate: form.estimate, status: form.status })
       setDetailsOpen(false)
     } catch (e) {
       console.error('saveDetails failed', e)
@@ -127,9 +127,9 @@ export default function TaskCard({ task, updateTask, deleteTask, moveTask }) {
               <TextField label="Description" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} fullWidth multiline minRows={3} />
               <TextField label="Estimate" value={form.estimate} onChange={(e) => setForm((f) => ({ ...f, estimate: e.target.value }))} fullWidth />
               <FormControl fullWidth>
-                <InputLabel id={`status-label-${task.id}`}>Status</InputLabel>
+                <InputLabel id={`status-label-${task._id}`}>Status</InputLabel>
                 <Select
-                  labelId={`status-label-${task.id}`}
+                  labelId={`status-label-${task._id}`}
                   value={form.status}
                   label="Status"
                   onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
@@ -146,7 +146,7 @@ export default function TaskCard({ task, updateTask, deleteTask, moveTask }) {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setDetailsOpen(false)}>Close</Button>
-            <Button color="error" onClick={() => { deleteTask(task.id); setDetailsOpen(false); }}>Delete</Button>
+            <Button color="error" onClick={() => { deleteTask(task._id); setDetailsOpen(false); }}>Delete</Button>
             <Button type="submit" variant="contained">Save</Button>
           </DialogActions>
         </form>

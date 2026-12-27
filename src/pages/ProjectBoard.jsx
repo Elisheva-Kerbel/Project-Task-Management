@@ -38,17 +38,12 @@ export default function ProjectBoard({ project, onChange, tasks = [] }) {
   const [tab, setTab] = useState(0)
   const [filter, setFilter] = useState('')
 
-  // persist upward to projects slice when state changes
-  useEffect(() => {
-    if (onChange) onChange(state)
-  }, [state])
-
   // Update state when tasks or project changes
   useEffect(() => {
     setState(buildState(project?.data?.columns || initial.columns, tasks));
   }, [project, tasks]);
 
-  const onDragEnd = (result) => {
+  const onDragEnd = async (result) => {
     const { destination, source, draggableId } = result
     if (!destination) return
     if (
@@ -65,7 +60,9 @@ export default function ProjectBoard({ project, onChange, tasks = [] }) {
       newTaskIds.splice(source.index, 1)
       newTaskIds.splice(destination.index, 0, draggableId)
       const newColumn = { ...start, taskIds: newTaskIds }
-      setState((prev) => ({ ...prev, columns: { ...prev.columns, [newColumn.id]: newColumn } }))
+      const reordered = { ...state.columns, [newColumn.id]: newColumn }
+      setState((prev) => ({ ...prev, columns: reordered }))
+      if (onChange) onChange({ columns: reordered })
       return
     }
 
@@ -84,19 +81,20 @@ export default function ProjectBoard({ project, onChange, tasks = [] }) {
       columns: newColumns
     }))
 
-    // Update task status in backend
-    updateTask(draggableId, { status: destination.droppableId })
+    // Update task status in backend, then keep the position it was dropped at
+    await updateTask(draggableId, { status: destination.droppableId })
+    if (onChange) onChange({ columns: newColumns })
   }
 
   const addTask = async (columnId, title) => {
     try {
-      const newTask = await addTaskMutation({ projectId: project._id, title, status }).unwrap()
+      const newTask = await addTaskMutation({ projectId: project._id, title, status: columnId }).unwrap()
       // Update local state
       setState((prev) => {
         const newTasks = { ...prev.tasks, [newTask._id]: newTask }
         const newColumns = { ...prev.columns }
-        if (!newColumns[status].taskIds.includes(newTask._id)) {
-          newColumns[status] = { ...newColumns[status], taskIds: [...newColumns[status].taskIds, newTask._id] }
+        if (!newColumns[columnId].taskIds.includes(newTask._id)) {
+          newColumns[columnId] = { ...newColumns[columnId], taskIds: [...newColumns[columnId].taskIds, newTask._id] }
         }
         return { ...prev, tasks: newTasks, columns: newColumns }
       })

@@ -14,7 +14,7 @@ export const apiSlice = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Projects'],
+  tagTypes: ['Projects', 'Tasks'],
   endpoints: (builder) => ({
     login: builder.mutation({
       query: (credentials) => ({
@@ -67,7 +67,7 @@ export const apiSlice = createApi({
         method: 'POST',
         body: { projectId, task: { title, status } },
       }),
-      invalidatesTags: ['Tasks'],
+      invalidatesTags: ['Tasks', 'Projects'],
     }),
     updateTask: builder.mutation({
       query: ({ id, ...updates }) => ({
@@ -75,14 +75,14 @@ export const apiSlice = createApi({
         method: 'PATCH',
         body: updates,
       }),
-      invalidatesTags: ['Tasks'],
+      invalidatesTags: ['Tasks', 'Projects'],
     }),
     deleteTask: builder.mutation({
       query: (id) => ({
         url: `/tasks/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Tasks'],
+      invalidatesTags: ['Tasks', 'Projects'],
     }),
   }),
 });
