@@ -1,39 +1,45 @@
-# Project Board (Vite + React + MUI + Express + MongoDB)
+# Task Management System (Project Board)
 
-This is a full-stack project that implements a kanban-style project management board using Material UI and `react-beautiful-dnd` for drag/drop. It uses Express.js backend with MongoDB for data persistence and JWT for authentication.
+A full stack Kanban board for managing projects and tasks. Listed on my CV as "Task Management System".
 
 ## Features
-- User registration and login
-- Create and manage projects
-- Drag and drop tasks between columns
-- Real-time data persistence
+- Registration and login with JWT, passwords hashed with bcrypt
+- Each user sees only their own projects and tasks
+- Create and delete projects
+- Board with four columns: Backlog, In progress, In review, Done
+- Drag and drop between columns, plus edit, delete and change status from the card menu
+- Keyword filter on the board
 
-## Quick start:
+## Tech stack
+- Client: React 18, Vite, Redux Toolkit (RTK Query), Material UI, react-beautiful-dnd
+- Server: Node.js, Express, Mongoose
+- Database: MongoDB
 
-### Backend Setup
-1. Install MongoDB locally or use a cloud service like MongoDB Atlas.
-2. Update `server/.env` with your MongoDB URI and JWT secret.
+## Running locally
+Requires Node.js and MongoDB.
 
+Server:
 ```bash
 cd server
+cp .env.example .env   # then set your own JWT_SECRET
 npm install
 npm run dev
 ```
 
-### Frontend Setup
+Client (from the repository root):
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 for the frontend, backend runs on http://localhost:5000.
+The client runs on http://localhost:5173 and the API on http://localhost:5001.
 
-## API Endpoints
-- POST /api/auth/register - Register new user
-- POST /api/auth/login - Login
-- GET /api/projects - Get user's projects
-- POST /api/projects - Create project
-- PATCH /api/projects/:id - Update project data
-- POST /api/tasks - Add task
-- PATCH /api/tasks/:id - Update task
-# Project-Task-Management
+## API
+| Method | Route | Purpose |
+|---|---|---|
+| POST | /api/auth/register, /api/auth/login | Sign up, sign in |
+| GET, POST | /api/projects | List and create projects |
+| PATCH, DELETE | /api/projects/:id | Update or delete a project |
+| GET | /api/tasks/:projectId | Tasks of a project |
+| POST | /api/tasks | Add a task |
+| PATCH, DELETE | /api/tasks/:id | Update or delete a task |
